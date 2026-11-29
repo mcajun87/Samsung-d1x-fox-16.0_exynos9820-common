@@ -1,6 +1,6 @@
 # OrangeFox 公共配置 — Samsung Exynos 9825 / d1x
 
-本仓库是 [android_device_samsung_d1x](https://github.com/mcajun87/android_device_samsung_d1x)
+本仓库是 [android_device_samsung_d1x](https://github.com/mcajun87/Samsung-d1x-fox-16.0_device)
 （Galaxy Note10 5G / SM-N971N）的公共配置树，分支 `fox_16.0`（AOSP 16 底座）。
 
 > **只服务 d1x 一个型号。** 本树源自 Exynos982x 系列公共树，但已按 d1x 单机型维护，
@@ -14,7 +14,7 @@
 本树配套的设备树是**自用配置**，其中与出厂状态不同的项目（尤其是
 **电池按自制 5000 mAh 电芯配置**、boot 头部 `os_version` 绑定 ROM 版本）
 全部列在设备树仓库的
-[`docs/CUSTOMIZATIONS.md`](https://github.com/mcajun87/android_device_samsung_d1x/blob/fox_16.0/docs/CUSTOMIZATIONS.md)。
+[`docs/CUSTOMIZATIONS.md`](https://github.com/mcajun87/Samsung-d1x-fox-16.0_device/blob/fox_16.0/docs/CUSTOMIZATIONS.md)。
 用别人的机器之前请先对照那篇文档。
 
 ---
