@@ -6,6 +6,7 @@
 /vbmeta        emmc    /dev/block/platform/13d60000.ufs/by-name/vbmeta                         flags=backup=1;flashimg=1;display="VBMeta"
 /modem         emmc    /dev/block/platform/13d60000.ufs/by-name/radio                          flags=backup=1;display="Modem"
 /radio2        emmc    /dev/block/platform/13d60000.ufs/by-name/radio2                         flags=backup=1;display="RADIO2 (5G)"
+/usb_otg       auto    /dev/block/sdf1                                    /dev/block/sdf       flags=display="USB-Storage";storage;wipeingui;removable
 /efs           ext4    /dev/block/platform/13d60000.ufs/by-name/efs                            flags=backup=1;display="EFS"
 /sec_efs       ext4    /dev/block/platform/13d60000.ufs/by-name/sec_efs                        flags=backup=1;display="Sec EFS"
 /keydata       ext4    /dev/block/platform/13d60000.ufs/by-name/keydata                        flags=backup=1;display="Keydata";wipeduringfactoryreset
