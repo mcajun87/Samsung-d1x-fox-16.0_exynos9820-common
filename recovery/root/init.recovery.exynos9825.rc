@@ -1,0 +1,6 @@
+# 照抄 crDroid 13.1 (d1x) 的 init.recovery.exynos9825.rc：
+# 这台机器没有物理 super 分区，retrofit 布局下超级分区就是 system。
+# TEE/init 阶段按 cmdline 的 androidboot.super_partition 建一个 by-name/super 软链，
+# 让只认 "super" 这个名字的 liblp/avbtool 等工具也能找到设备。
+on fs && property:ro.boot.super_partition=*
+    symlink /dev/block/by-name/${ro.boot.super_partition} /dev/block/by-name/super

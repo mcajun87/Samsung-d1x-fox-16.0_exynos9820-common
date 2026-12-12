@@ -57,18 +57,25 @@ BOARD_MKBOOTIMG_ARGS := \
 # 这条信息来自镜像头，resetprop 改属性完全无效。
 # 本机 ROM 是 Android 17，所以这里追加（追加在构建系统自己的 --os_version 16 之后，
 # mkbootimg 取最后一次的值）。
-BOARD_MKBOOTIMG_ARGS += --os_version 17 --os_patch_level 2026-10-01
+# 注意：BOARD_MKBOOTIMG_ARGS 用的是 := 立即展开，所以这两个变量必须定义在这行之前，
+# 否则 --os_version / --os_patch_level 会被展开成空值。
+# 命令行传 BOOT_SECURITY_PATCH=... 可覆盖这里的默认值。
+BOOT_OS_VERSION := 17
+BOOT_SECURITY_PATCH := 2026-12-01
 
-# [d1x] AVB footer 里的 os_version / security_patch 也要跟着改成 17 / 2026-10-01。
+BOARD_MKBOOTIMG_ARGS += --os_version $(BOOT_OS_VERSION) --os_patch_level $(BOOT_SECURITY_PATCH)
+
+# [d1x] AVB footer 里的 os_version / security_patch 也要跟着改成 17 / 2026-12-01。
 #       build/make/core/Makefile 用 BOOT_OS_VERSION ?= $(PLATFORM_VERSION_LAST_STABLE)
 #       （本树是 16），所以 avbtool 会在 footer 里写 os_version=16，
 #       而 mkbootimg 的 header 写的是 17 —— 两者不一致。
 #       三星 S-Boot 用这两个值做 rollback 判定：footer 里的 os_version 比设备
 #       已记录的低，就直接拒绝启动，现象是刷完重启黑屏、连 recovery 都进不去
 #       （v7b 的 footer 是 17 / 2026-10-01，实测能进；v8 写成 16，实测黑屏）。
+#       注意 footer 必须 >= 设备上 ROM 的补丁级别，否则 S-Boot 拒绝启动。
 #       用 := 先赋值，Makefile 里的 ?= 就不会覆盖。
-BOOT_OS_VERSION := 17
-BOOT_SECURITY_PATCH := 2026-10-01
+# BOOT_OS_VERSION / BOOT_SECURITY_PATCH 已上移到 BOARD_MKBOOTIMG_ARGS 之前定义，
+# 这里不要再重复赋值（重复会让 footer 与 header 出现两套补丁级别）。
 
 # Partitions
 BOARD_FLASH_BLOCK_SIZE := 4096
@@ -144,6 +151,20 @@ TW_USE_FSCRYPT_POLICY := 2
 TW_INCLUDE_RESETPROP := true
 TW_INCLUDE_LIBRESETPROP := true
 
+# 格式化 /data 之前必须先拆掉 metadata 加密的 dm 设备。
+# 依据 bootable/recovery fox_16.0：
+#   - partition.cpp:2719，Wipe_F2FS() 里才有 "dmctl delete userdata"；
+#   - partition.cpp:2278 那段删 dm 的代码是被注释掉的，全局没有兜底；
+#   - partition.cpp:2476 Wipe_EXT4() 完全没有拆 dm 的步骤。
+# 不拆的后果：/dev/block/mapper/userdata 一直压着 /dev/block/sda34，
+# mkfs 用 O_EXCL 打开失败，报 "is apparently in use by the system"。
+# OF_USE_DMCTL=1 会同时置 TW_USE_DMCTL := true（orangefox.mk:817-822），
+# 由 Android.mk:409 把 dmctl、dmuserd 带进 ramdisk。
+OF_USE_DMCTL := 1
+# Wipe_EXT4() 没有拆 dm 的代码，所以 /data 必须走 Wipe_F2FS() 分支。
+# ROM 的 fstab 首选也是 f2fs（f2fs 在前、ext4 在后）。
+OF_FORCE_DATA_FORMAT_F2FS := 1
+
 # TWRP
 TW_THEME := portrait_hdpi
 TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel/brightness"
@@ -173,6 +194,9 @@ TW_INCLUDE_FASTBOOTD := false
 TW_EXCLUDE_TZDATA := false
 TW_EXCLUDE_NANO := true
 TW_EXCLUDE_BASH := true
+# logcat / logd 保持开启：Android.mk:681 只有在 TARGET_USES_LOGD=true 时才会把
+# libsysutils / libnl 塞进 ramdisk，而 system/bin/recovery 的 DT_NEEDED 里有
+# libsysutils.so —— 关掉它会直接让 recovery 起不来（实测踩过）。
 TWRP_INCLUDE_LOGCAT := true
 TARGET_USES_LOGD := true
 

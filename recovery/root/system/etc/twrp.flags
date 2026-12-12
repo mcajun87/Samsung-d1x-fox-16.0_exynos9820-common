@@ -5,9 +5,8 @@
 /dtb           emmc    /dev/block/platform/13d60000.ufs/by-name/dtb                            flags=backup=1;flashimg=1;display="DTB"
 /vbmeta        emmc    /dev/block/platform/13d60000.ufs/by-name/vbmeta                         flags=backup=1;flashimg=1;display="VBMeta"
 /modem         emmc    /dev/block/platform/13d60000.ufs/by-name/radio                          flags=backup=1;display="Modem"
+/radio2        emmc    /dev/block/platform/13d60000.ufs/by-name/radio2                         flags=backup=1;display="RADIO2 (5G)"
 /efs           ext4    /dev/block/platform/13d60000.ufs/by-name/efs                            flags=backup=1;display="EFS"
 /sec_efs       ext4    /dev/block/platform/13d60000.ufs/by-name/sec_efs                        flags=backup=1;display="Sec EFS"
 /keydata       ext4    /dev/block/platform/13d60000.ufs/by-name/keydata                        flags=backup=1;display="Keydata";wipeduringfactoryreset
 /keyrefuge     ext4    /dev/block/platform/13d60000.ufs/by-name/keyrefuge                      flags=backup=1;display="Keyrefuge";wipeduringfactoryreset
-/sdcard1       auto    /dev/block/mmcblk0p1                               /dev/block/mmcblk0   flags=display="MicroSD";storage;wipeingui;removable
-/usb_otg       auto    /dev/block/sdf1                                    /dev/block/sdf       flags=display="USB-Storage";storage;wipeingui;removable
